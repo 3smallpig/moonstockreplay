@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const cli = resolve(process.argv[2] ?? '_build/js/debug/build/cmd/replay/replay.js');
 const run = (args, input) => {
@@ -49,6 +50,40 @@ try {
   }] }]);
   assert.equal(output.results[0].replays[0].periods[1].purchase, null);
   assert.equal(output.results[0].replays[0].terminal.pending.length, 0);
+  const fixture = name => success(run(['compare', fileURLToPath(new URL(`../examples/${name}.json`, import.meta.url))]));
+  const spares = fixture('spares');
+  assert.deepEqual(spares.feasible_ids, ['C']);
+  assert.deepEqual(spares.frontier_ids, ['C']);
+  assert.equal(spares.results[0].id, 'C');
+  const spareReplay = spares.results[0].replays[0];
+  assert.deepEqual(spareReplay.totals.fill, { immediate: '7', demand: '12' });
+  assert.deepEqual(spareReplay.totals.cost, { holding: '5', ordering: '4', shortage: '14', total: '23' });
+  assert.equal(spareReplay.totals.backfilled, '5');
+  assert.equal(spareReplay.terminal.owed, '0');
+  assert.deepEqual(spareReplay.backfills, [
+    { requested: 2, shipped: 3, quantity: '2' },
+    { requested: 4, shipped: 6, quantity: '2' },
+    { requested: 5, shipped: 6, quantity: '1' },
+  ]);
+  const multi = fixture('multi-scenario');
+  assert.deepEqual(multi.feasible_ids, ['fixed', 'periodic', 'threshold']);
+  assert.deepEqual(multi.frontier_ids, ['periodic']);
+  assert.deepEqual(multi.results.map(r => [r.id, r.totals.fill.immediate, r.totals.fill.demand, r.totals.cost.total]), [
+    ['fixed', '16', '24', '48'], ['periodic', '20', '24', '44'], ['threshold', '16', '24', '49'],
+  ]);
+  assert.deepEqual(multi.results.map(r => r.replays.map(x => [
+    x.scenario_id, x.totals.immediate, x.totals.cost.total, x.terminal.transit,
+  ])), [
+    [['routine', '9', '23', '0'], ['delays', '7', '25', '4']],
+    [['routine', '10', '24', '3'], ['delays', '10', '20', '7']],
+    [['routine', '9', '24', '0'], ['delays', '7', '25', '5']],
+  ]);
+  assert.deepEqual(multi.pairs[0], { left_id: 'fixed', right_id: 'periodic', scenarios: [
+    { scenario_id: 'routine', first_order: { period: 1, left: '4', right: '0' },
+      first_immediate: { period: 5, left: '0', right: '1' }, cost_delta: '1', immediate_delta: '1' },
+    { scenario_id: 'delays', first_order: { period: 1, left: '4', right: '0' },
+      first_immediate: { period: 5, left: '0', right: '1' }, cost_delta: '-5', immediate_delta: '3' },
+  ] });
   assert.match(run(['--help']).stdout, /^Usage:/);
   failure(run(['compare']), 'usage', '$', 2);
   failure(run(['compare', join(dir, 'absent.json')]), 'io', '$');
