@@ -39,3 +39,8 @@ fn ReplayError::within(self : ReplayError, parent : String) -> ReplayError {
     Overflow(path) => Overflow(parent + "." + path)
   }
 }
+
+///|
+fn ReplayError::at_root(self : ReplayError) -> ReplayError {
+  self.within("$")
+}
