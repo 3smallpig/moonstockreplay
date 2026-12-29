@@ -94,3 +94,33 @@ test "hand ledger: backlog charges accrue on closing balances" {
   assert_eq(c.totals.cost.total, 23L)
   assert_eq(c.terminal.owed, 0L)
 }
+
+///|
+test "same-day receipts coalesce after an order overtakes an earlier purchase" {
+  let scenario : Scenario = {
+    id: "overlap",
+    initial_stock: 0L,
+    demand: [2L, 4L, 7L, 2L, 3L],
+    lead_times: [4, 1, 2, 10, 1],
+  }
+  let run = replay(
+    scenario,
+    { id: "batch", policy: FixedLot(20L, 5L), },
+    Backorder,
+    { holding: 0L, order: 0L, shortage: 0L, },
+  )
+  assert_eq(run.periods.map(row => row.arrivals), [0L, 0L, 5L, 0L, 10L])
+  assert_eq(run.periods.map(row => row.immediate), [0L, 0L, 0L, 0L, 0L])
+  assert_eq(run.backfills, [
+    { requested: 1, shipped: 3, quantity: 2L, },
+    { requested: 2, shipped: 3, quantity: 3L, },
+    { requested: 2, shipped: 5, quantity: 1L, },
+    { requested: 3, shipped: 5, quantity: 7L, },
+    { requested: 4, shipped: 5, quantity: 2L, },
+  ])
+  assert_eq(run.terminal.open_requests, [{ requested: 5, quantity: 3L, }])
+  assert_eq(run.terminal.pending, [
+    { placed: 4, due: 14, quantity: 5L, },
+    { placed: 5, due: 6, quantity: 5L, },
+  ])
+}
