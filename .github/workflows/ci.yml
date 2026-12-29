@@ -1,0 +1,54 @@
+name: MoonBit CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.0'
+      - name: Install and verify the exact MoonBit toolchain
+        env:
+          MOONBIT_INSTALL_VERSION: '1.0.0-rc3+59b6157b9'
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://cli.moonbitlang.com/install/unix.sh --output "$RUNNER_TEMP/install-moonbit.sh"
+          bash "$RUNNER_TEMP/install-moonbit.sh"
+          export PATH="$HOME/.moon/bin:$PATH"
+          moon version --all | tee "$RUNNER_TEMP/moon-versions.txt"
+          grep -E '^moonc v1\.0\.0-rc3\+59b6157b9 ' "$RUNNER_TEMP/moon-versions.txt"
+          grep -E '^moon 0\.1\.20261218 ' "$RUNNER_TEMP/moon-versions.txt"
+          grep -E '^moonrun 0\.1\.20261218 ' "$RUNNER_TEMP/moon-versions.txt"
+          test "$(node --version)" = 'v24.14.0'
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Check formatting and API drift
+        run: |
+          moon fmt --check
+          moon info
+          git diff --exit-code -- '*.mbti'
+          test -z "$(git ls-files --others --exclude-standard -- '*.mbti')"
+      - name: Check, test and build all supported backends
+        run: |
+          for target in wasm wasm-gc js; do
+            moon check --target "$target" --deny-warn --frozen
+            moon test --target "$target" --deny-warn --frozen
+            moon build --target "$target" --deny-warn --frozen
+          done
+      - name: Run typed example and CLI regressions
+        run: |
+          test "$(moon run examples/moonbit --target wasm-gc --deny-warn --frozen)" = 'immediate=7/12 backfilled=5 owed=0 cost=23'
+          node scripts/test-cli.mjs
+          node scripts/test-reference.mjs
