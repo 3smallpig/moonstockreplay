@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "shortage": "backorder",
+  "rates": {"holding": 1, "order": 2, "shortage": 2},
+  "scenarios": [{"id": "spares", "initial_stock": 3, "demand": [2, 3, 0, 4, 1, 2], "lead_times": [2, 2, 2, 2, 2, 2]}],
+  "candidates": [{"id": "C", "policy": {"type": "threshold", "trigger": 1, "target": 5}}]
+}

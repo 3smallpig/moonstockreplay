@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "shortage": "lost_sales",
+  "rates": {"holding": 1, "order": 2, "shortage": 4},
+  "scenarios": [
+    {"id": "routine", "initial_stock": 3, "demand": [2, 3, 0, 4, 1, 2], "lead_times": [2, 2, 2, 2, 2, 2]},
+    {"id": "delays", "initial_stock": 3, "demand": [2, 3, 0, 4, 1, 2], "lead_times": [3, 2, 1, 4, 2, 1]}
+  ],
+  "candidates": [
+    {"id": "threshold", "policy": {"type": "threshold", "trigger": 1, "target": 5}},
+    {"id": "fixed", "policy": {"type": "fixed_lot", "trigger": 1, "lot": 4}},
+    {"id": "periodic", "policy": {"type": "periodic", "interval": 2, "target": 7}}
+  ],
+  "constraints": {"max_cost": 60}
+}
