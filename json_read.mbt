@@ -102,14 +102,22 @@ fn quantity_at(value : Json, path : String) -> Int64 raise ReplayError {
     raise Invalid(path, "expected canonical unsigned decimal digits")
   }
   let mut quantity = 0L
+  let mut overflowed = false
   for digit in digits {
     guard digit >= '0' && digit <= '9' else {
       raise Invalid(path, "expected canonical unsigned decimal digits")
     }
-    let unit = (digit.to_int() - '0'.to_int()).to_int64()
-    guard quantity <= (MAX_I64 - unit) / 10L else { raise Overflow(path) }
-    quantity = quantity * 10L + unit
+    // Keep checking the spelling even when the magnitude is already too large.
+    if !overflowed {
+      let unit = (digit.to_int() - '0'.to_int()).to_int64()
+      if quantity > (MAX_I64 - unit) / 10L {
+        overflowed = true
+      } else {
+        quantity = quantity * 10L + unit
+      }
+    }
   }
+  guard !overflowed else { raise Overflow(path) }
   quantity
 }
 

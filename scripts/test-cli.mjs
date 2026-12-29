@@ -66,6 +66,10 @@ try {
   assert.equal(success(compare(raw)).results[0].replays[0].periods[0].opening_stock, '9007199254740993');
   failure(compare(raw.replace('9007199254740993', '9223372036854775808')),
     'overflow', '$.scenarios[0].initial_stock');
+  for (const spelling of ['"999999999999999999999x"', '"999999999999999999999.0"', '999999999999999999999e1']) {
+    failure(compare(raw.replace('9007199254740993', spelling)),
+      'invalid', '$.scenarios[0].initial_stock');
+  }
   failure(compare(raw.replace('"holding": 0', '"holding": 9223372036854775807')),
     'overflow', '$.candidates[0].scenarios[0].periods[0].cost.holding');
   console.log('CLI: fixture, file/stdin/BOM, precise integers, input limits and failure envelopes passed');

@@ -48,3 +48,24 @@ test "strict study schema reports missing, unknown, and version paths" {
     is Some(Invalid("$.schema_version", _)),
   )
 }
+
+///|
+test "malformed quantities remain invalid after an overflowing digit prefix" {
+  let entries = array_at(
+    parse_input(
+      "[\"999999999999999999999x\",\"999999999999999999999.0\",999999999999999999999e1,\"999999999999999999999\"]",
+    ),
+    "$",
+    4,
+  )
+  for i in 0..<3 {
+    assert_true(
+      capture(() => quantity_at(entries[i], "quantity"))
+      is Some(Invalid("quantity", _)),
+    )
+  }
+  assert_true(
+    capture(() => quantity_at(entries[3], "quantity"))
+    is Some(Overflow("quantity")),
+  )
+}
