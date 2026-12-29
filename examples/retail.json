@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "shortage": "lost_sales",
+  "rates": {"holding": 1, "order": 2, "shortage": 4},
+  "scenarios": [{"id": "retail", "initial_stock": 3, "demand": [2, 3, 0, 4, 1, 2], "lead_times": [2, 2, 2, 2, 2, 2]}],
+  "candidates": [
+    {"id": "B", "policy": {"type": "threshold", "trigger": 3, "target": 7}},
+    {"id": "A", "policy": {"type": "threshold", "trigger": 1, "target": 5}}
+  ],
+  "constraints": {"min_fill_ppm": 800000}
+}

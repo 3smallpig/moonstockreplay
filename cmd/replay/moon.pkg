@@ -1,0 +1,7 @@
+import {
+  "3smallpig/moonstockreplay" @stock,
+}
+
+supported_targets = "-all+js"
+
+pkgtype(kind: "executable")
