@@ -43,7 +43,7 @@ pub struct PairEvidence {
 }
 
 ///|
-/// Candidate and pair order use ascending candidate ID, independent of input
+/// Candidate and pair order use ASCII lexicographic candidate ID, independent of input
 /// order. Replays and each pair's scenario evidence preserve scenario order.
 #derive(Debug, Eq)
 pub struct Comparison {
@@ -62,7 +62,7 @@ pub fn compare(study : Study) -> Comparison raise ReplayError {
   for i in 0..<study.candidates.length() {
     results.push(evaluate_candidate(study, i))
   }
-  results.sort_by((a, b) => a.id.compare(b.id))
+  results.sort_by((a, b) => compare_ascii_ids(a.id, b.id))
   let eligible = results.filter(result => result.failures.is_empty())
   let frontier_ids = frontier(eligible)
   let pairs = []
@@ -77,6 +77,26 @@ pub fn compare(study : Study) -> Comparison raise ReplayError {
     frontier_ids,
     pairs,
   }
+}
+
+///|
+// IDs are validated as ASCII before sorting. String's built-in Compare
+// compares length first; the public report instead orders by the first
+// differing character and puts a shorter prefix before its extensions.
+fn compare_ascii_ids(left : String, right : String) -> Int32 {
+  let shared = if left.length() < right.length() {
+    left.length()
+  } else {
+    right.length()
+  }
+  for i in 0..<shared {
+    let a = left[i]
+    let b = right[i]
+    if a != b {
+      return a.compare(b)
+    }
+  }
+  left.length().compare(right.length())
 }
 
 ///|
