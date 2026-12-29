@@ -1,0 +1,240 @@
+// Generated file, DON'T EDIT IT
+package "3smallpig/moonstockreplay"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub const MAX_CANDIDATES : Int32 = 32
+
+pub const MAX_ID_LENGTH : Int32 = 64
+
+pub const MAX_JSON_UNITS : Int32 = 2000000
+
+pub const MAX_LEAD : Int32 = 1000000
+
+pub const MAX_PAIR_CELLS : Int32 = 250000
+
+pub const MAX_PERIODS : Int32 = 10000
+
+pub const MAX_REPLAY_CELLS : Int32 = 50000
+
+pub const MAX_SCENARIOS : Int32 = 128
+
+pub fn compare(Study) -> Comparison raise ReplayError
+
+pub fn compare_json(String) -> @json.Json raise ReplayError
+
+pub fn comparison_json(Comparison) -> @json.Json
+
+pub fn decode_study(String) -> Study raise ReplayError
+
+pub fn error_json(ReplayError) -> @json.Json
+
+pub fn replay(Scenario, Candidate, Shortage, Rates) -> Replay raise ReplayError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub suberror ReplayError {
+  Invalid(String, String)
+  Limit(String, String)
+  Overflow(String)
+}
+pub fn ReplayError::code(Self) -> String
+pub fn ReplayError::message(Self) -> String
+pub fn ReplayError::path(Self) -> String
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Backfill {
+  requested : Int32
+  shipped : Int32
+  quantity : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Candidate {
+  id : String
+  policy : Policy
+}
+
+#derive(Eq, @debug.Debug)
+pub struct CandidateResult {
+  id : String
+  replays : Array[Replay]
+  totals : Totals
+  failures : Array[ConstraintFailure]
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Change {
+  period : Int32
+  left : Int64
+  right : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Comparison {
+  results : Array[CandidateResult]
+  feasible_ids : Array[String]
+  frontier_ids : Array[String]
+  pairs : Array[PairEvidence]
+}
+
+#derive(Eq, @debug.Debug)
+pub enum ConstraintFailure {
+  UndefinedFill
+  BelowMinimumFill
+  AboveMaximumCost
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Constraints {
+  min_fill_ppm : Int32?
+  max_cost : Int64?
+}
+pub fn Constraints::none() -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct Cost {
+  holding : Int64
+  ordering : Int64
+  shortage : Int64
+  total : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Fill {
+  immediate : Int64
+  demand : Int64
+}
+pub fn Fill::compare(Self, Self) -> Int32
+
+#derive(Eq, @debug.Debug)
+pub struct OpenRequest {
+  requested : Int32
+  quantity : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub struct PairEvidence {
+  left_id : String
+  right_id : String
+  scenarios : Array[ScenarioEvidence]
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Period {
+  number : Int32
+  opening_stock : Int64
+  opening_owed : Int64
+  opening_transit : Int64
+  demand : Int64
+  arrivals : Int64
+  backfilled : Int64
+  immediate : Int64
+  lost : Int64
+  stock : Int64
+  owed : Int64
+  transit_before_order : Int64
+  position : Int64
+  purchase : Purchase?
+  closing_transit : Int64
+  cost : Cost
+}
+pub fn Period::order_quantity(Self) -> Int64
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Policy {
+  Threshold(Int64, Int64)
+  FixedLot(Int64, Int64)
+  Periodic(Int32, Int64)
+}
+pub fn Policy::order_quantity(Self, Int32, Int64) -> Int64 raise ReplayError
+
+#derive(Eq, @debug.Debug)
+pub struct Purchase {
+  placed : Int32
+  due : Int32
+  quantity : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Rates {
+  holding : Int64
+  order : Int64
+  shortage : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Replay {
+  scenario_id : String
+  candidate_id : String
+  periods : Array[Period]
+  backfills : Array[Backfill]
+  totals : Totals
+  terminal : Terminal
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Scenario {
+  id : String
+  initial_stock : Int64
+  demand : Array[Int64]
+  lead_times : Array[Int32]
+}
+
+#derive(Eq, @debug.Debug)
+pub struct ScenarioEvidence {
+  scenario_id : String
+  first_order : Change?
+  first_immediate : Change?
+  cost_delta : Int64
+  immediate_delta : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Shortage {
+  LostSales
+  Backorder
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Study {
+  shortage : Shortage
+  rates : Rates
+  scenarios : Array[Scenario]
+  candidates : Array[Candidate]
+  constraints : Constraints
+}
+pub fn Study::validate(Self) -> Unit raise ReplayError
+
+#derive(Eq, @debug.Debug)
+pub struct Terminal {
+  stock : Int64
+  owed : Int64
+  transit : Int64
+  pending : Array[Purchase]
+  open_requests : Array[OpenRequest]
+}
+
+#derive(Eq, @debug.Debug)
+pub struct Totals {
+  demand : Int64
+  immediate : Int64
+  backfilled : Int64
+  lost : Int64
+  ordered : Int64
+  received : Int64
+  order_count : Int64
+  stock_periods : Int64
+  owed_periods : Int64
+  cost : Cost
+}
+pub fn Totals::fill(Self) -> Fill?
+
+// Type aliases
+
+// Traits
