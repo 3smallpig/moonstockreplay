@@ -31,3 +31,9 @@
 | [Stockpyl](https://github.com/LarrySnyder/stockpyl) | Python 多能力库存分析与模拟工具 | 决策语义参考。无上游代码或数据移植；不承诺模拟时序兼容 |
 
 把实际流失、FIFO 清欠和对未来不可见的策略回放塞进 MRP 会改变其已知需求计划的契约；反过来独立的离线小库可接收现有系统产出的情景，不需重写预测或计划模块。决定以逐期账本、共享外生输入、明确终态、成本—服务比较和首次分歧为同一核心工作流。未发现覆盖该组合的成熟直接 MoonBit 替代，仅为有边界的结论。预留已在实现前落入共享注册表；不重新争抢或改写旧项目指纹。
+
+## 2026-12-30 发布前复查
+
+- `moon search --limit 100 --json` 的 `replenishment` 命中 `moon-mrp`；`补货` 命中 `moon-mrp`、`lotplan`、`sigma-plan`。`backorder` 两项是着色语言前端和剪贴板工具，`lost sales` 一项为游戏包；`库存回放` 和 `moonstockreplay` 均为 0 项。相关计划包仍是上表版本。
+- GitHub 仓库名检索 `MoonStockReplay` 只得到本仓库。按 MoonBit 语言过滤 README，复查 `replenishment`、`backorder`、`补货策略`、`inventory_position`（每项上限 100，含分词误匹配）。除表中已有项目，再读 [StockSentinel](https://github.com/cybrome/moonbit-stock-sentinel) 的 `rules.mbt`、`rules_wbtest.mbt`。它依据批次盘点做临期分级、低库存预警、建议补货量与 FEFO 排序；`suggest_reorder` 处理单个货品，`reorder_plan` 汇集预警。与本项目共享补货决策主题，但不是在同一外生路径上分别维护订单和欠单队列、比较策略的多期实验。盘点结果可作为后续分析的期初库存，不能用批次临期代替需求路径。
+- 结论只适用于检索到的公开版本和上述工作流；未索引代码、私有仓库、搜索服务的分词与结果截断都可能造成遗漏。未将网页搜索无返回当作查重证据。

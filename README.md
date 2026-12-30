@@ -22,7 +22,7 @@ moon run examples/moonbit --target wasm-gc --deny-warn --frozen
 
 CLI 接受 UTF-8 文件或 `compare -`（标准输入），成功时 stdout 为一个 JSON 对象，失败时 stderr 为一个 JSON 对象。JSON 字段、整数编码、错误与规模限制见 [JSON v1](docs/json-v1.md)。
 
-已有 MoonBit 项目可用 `moon add 3smallpig/moonstockreplay@0.1.0` 安装已发布的精确版本（以注册表可用性为准）。在调用方 `moon.pkg` 中配置 `import { "3smallpig/moonstockreplay" @stock, }`。可复制 [完整调用示例](examples/moonbit/main.mbt)：它用 `@stock.replay` 获取单条账本；分析多情景时构造 `@stock.Study` 传给 `@stock.compare`，已有原始 JSON 则用 `@stock.compare_json`。这三个入口都会返回带定位信息的 `ReplayError`，不会悄悄截断结果。
+已有 MoonBit 项目可用 `moon add 3smallpig/moonstockreplay@0.1.0` 安装已发布的精确版本（以注册表可用性为准）。在调用方 `moon.pkg` 中配置 `import { "3smallpig/moonstockreplay" @stock, }`。可复制 [完整调用示例](examples/moonbit/main.mbt)：它用 `@stock.replay` 获取单条账本；分析多情景时构造 `@stock.Study` 传给 `@stock.compare`，已有原始 JSON 则用 `@stock.compare_json`。这三个入口遇到错误时都会抛出带定位信息的 `ReplayError`，不会悄悄截断结果。
 
 ## 三个可复现的算例
 
@@ -53,6 +53,8 @@ moon build --target js --deny-warn --frozen
 node scripts/test-cli.mjs
 node scripts/test-reference.mjs
 ```
+
+从 Git 检出目录另可运行 `python scripts/test-package.py`（Python 3.8+，部分系统命令为 `python3`）。脚本核对实际发布 ZIP 的清单与文件内容，再在独立工作区通过解包源码运行调用方，不依赖已发布的同名模块。此项与从 MoonCakes 安装是两项不同的验证。
 
 核心库检查、测试与构建覆盖 wasm、wasm-gc、JS；CLI 只在 Node.js 上运行。参见 [变更记录](CHANGELOG.md)、[查重与相邻实现](docs/competition/duplicate-check.md)、[第三方来源](THIRD_PARTY.md)及 [MIT 许可](LICENSE)。
 
