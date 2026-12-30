@@ -66,6 +66,30 @@ test "equal outcomes retain identifiers; cheaper equal-service option dominates"
 }
 
 ///|
+test "better service dominates at equal cost but not at higher cost" {
+  let study : Study = {
+    shortage: LostSales,
+    rates: { holding: 0L, order: 0L, shortage: 0L, },
+    scenarios: [
+      { id: "late", initial_stock: 0L, demand: [0L, 2L], lead_times: [1, 1], },
+    ],
+    candidates: [
+      { id: "A", policy: FixedLot(0L, 2L), },
+      { id: "B", policy: Periodic(3, 1L), },
+    ],
+    constraints: Constraints::none(),
+  }
+  let free = compare(study)
+  assert_eq(free.results.map(r => r.totals.cost.total), [0L, 0L])
+  assert_eq(free.results.map(r => r.totals.immediate), [2L, 0L])
+  assert_eq(free.feasible_ids, ["A", "B"])
+  assert_eq(free.frontier_ids, ["A"])
+  let paid = compare({ ..study, rates: { ..study.rates, order: 1L, }, })
+  assert_eq(paid.results.map(r => r.totals.cost.total), [2L, 0L])
+  assert_eq(paid.frontier_ids, ["A", "B"])
+}
+
+///|
 test "zero-demand service is undefined even under a zero lower bound" {
   let study = comparison_fixture(Constraints::none())
   let empty = {

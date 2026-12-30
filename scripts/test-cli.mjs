@@ -27,6 +27,7 @@ const failure = (execution, code, path, status = 1) => {
   assert.equal(result.error.code, code);
   assert.equal(result.error.path, path);
   assert.ok(result.error.message.length);
+  return result.error;
 };
 const compare = input => run(['compare', '-'], input);
 const retail = readFileSync(new URL('../examples/retail.json', import.meta.url), 'utf8');
@@ -84,6 +85,27 @@ try {
     { scenario_id: 'delays', first_order: { period: 1, left: '4', right: '0' },
       first_immediate: { period: 5, left: '0', right: '1' }, cost_delta: '-5', immediate_delta: '3' },
   ] });
+  const badLead = JSON.parse(retail);
+  badLead.scenarios[0].lead_times[0] = 0;
+  failure(compare(JSON.stringify(badLead)), 'invalid', '$.scenarios[0].lead_times[0]');
+  const zero = JSON.parse(retail);
+  zero.scenarios = [{ id: 'zero', initial_stock: 0, demand: [0], lead_times: [1] }];
+  const periodic = { type: 'periodic', interval: 2147483647, target: 5 };
+  zero.candidates = [{ id: 'idle', policy: periodic }, zero.candidates[0]];
+  zero.constraints = {};
+  const noMinimum = success(compare(JSON.stringify(zero)));
+  assert.deepEqual(noMinimum.results.map(r => r.totals.fill), [null, null]);
+  assert.deepEqual(noMinimum.feasible_ids, ['B', 'idle']);
+  assert.deepEqual(noMinimum.frontier_ids, ['idle']);
+  zero.constraints = { max_cost: 0 };
+  assert.deepEqual(success(compare(JSON.stringify(zero))).feasible_ids, ['idle']);
+  zero.constraints = { min_fill_ppm: 0 };
+  const withMinimum = success(compare(JSON.stringify(zero)));
+  assert.deepEqual(withMinimum.feasible_ids, []);
+  assert.deepEqual(withMinimum.results.map(r => r.failures), [['undefined_fill'], ['undefined_fill']]);
+  periodic.interval = 2147483648;
+  const intervalError = failure(compare(JSON.stringify(zero)), 'overflow', '$.candidates[0].policy.interval');
+  assert.doesNotMatch(intervalError.message, /64-bit/);
   assert.match(run(['--help']).stdout, /^Usage:/);
   failure(run(['compare']), 'usage', '$', 2);
   failure(run(['compare', join(dir, 'absent.json')]), 'io', '$');

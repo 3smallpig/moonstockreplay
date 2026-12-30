@@ -65,3 +65,25 @@ test "period count, lead bounds, and scenario IDs are validated" {
     Some(Invalid("scenarios[0].lead_times[0]", "must be in [1, 1000000]")),
   )
 }
+
+///|
+test "zero lead time fails at both typed entry points and JSON paths are rooted once" {
+  let study = budget_study(1, 1)
+  let scenario = study.scenarios[0]
+  scenario.lead_times[0] = 0
+  assert_true(
+    capture(() => compare(study))
+    is Some(Invalid("scenarios[0].lead_times[0]", _)),
+  )
+  let failure = capture(() => {
+    replay(scenario, study.candidates[0], study.shortage, study.rates)
+  })
+  guard failure is Some(error) else { fail("zero lead time was accepted") }
+  assert_eq(error.code(), "invalid")
+  assert_eq(error.path(), "scenario.lead_times[0]")
+  assert_true(
+    error_json(error)
+    is { "error": { "path": "$.scenario.lead_times[0]", .. }, .. },
+  )
+  assert_eq(error_json(error), error_json(error.at_root()))
+}

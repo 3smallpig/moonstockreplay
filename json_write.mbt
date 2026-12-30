@@ -21,13 +21,13 @@ pub fn compare_json(text : String) -> Json raise ReplayError {
 }
 
 ///|
-/// Stable failure envelope for adapters; this is never a successful comparison.
+/// Serialize both typed and JSON errors with a single `$` root.
 pub fn error_json(error : ReplayError) -> Json {
   {
     "schema_version": 1,
     "error": {
       "code": error.code(),
-      "path": error.path(),
+      "path": error.at_root().path(),
       "message": error.message(),
     },
   }

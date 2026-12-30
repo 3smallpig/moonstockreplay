@@ -27,7 +27,8 @@ pub fn ReplayError::path(self : ReplayError) -> String {
 pub fn ReplayError::message(self : ReplayError) -> String {
   match self {
     Invalid(_, message) | Limit(_, message) => message
-    Overflow(_) => "the calculation exceeds signed 64-bit range"
+    Overflow(_) =>
+      "integer exceeds the supported range for this field or calculation"
   }
 }
 
@@ -42,5 +43,9 @@ fn ReplayError::within(self : ReplayError, parent : String) -> ReplayError {
 
 ///|
 fn ReplayError::at_root(self : ReplayError) -> ReplayError {
-  self.within("$")
+  if self.path().has_prefix("$") {
+    self
+  } else {
+    self.within("$")
+  }
 }
