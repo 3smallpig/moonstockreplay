@@ -52,3 +52,5 @@ jobs:
           test "$(moon run examples/moonbit --target wasm-gc --deny-warn --frozen)" = 'immediate=7/12 backfilled=5 owed=0 cost=23'
           node scripts/test-cli.mjs
           node scripts/test-reference.mjs
+      - name: Audit and consume the packaged module outside the checkout
+        run: python3 scripts/test-package.py
