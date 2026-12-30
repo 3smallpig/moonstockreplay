@@ -46,3 +46,23 @@ test "checked integer boundaries and rational comparisons" {
     is Some(Overflow("order_quantity")),
   )
 }
+
+///|
+test "matched decision points for single-node order-up-to and fixed batches" {
+  // Independently calculated at IP=-4,0,2,3,7,9. The reorder point is 2;
+  // a periodic target applies only at a review, regardless of reorder point.
+  let positions = [-4L, 0L, 2L, 3L, 7L, 9L]
+  let threshold = Policy::Threshold(2L, 7L)
+  let batch = Policy::FixedLot(2L, 3L)
+  let periodic = Policy::Periodic(3, 7L)
+  let expected_s = [11L, 7L, 5L, 0L, 0L, 0L]
+  let expected_q = [3L, 3L, 3L, 0L, 0L, 0L]
+  let expected_base = [11L, 7L, 5L, 4L, 0L, 0L]
+  for i in 0..<positions.length() {
+    let ip = positions[i]
+    assert_eq(threshold.order_quantity(1, ip), expected_s[i])
+    assert_eq(batch.order_quantity(1, ip), expected_q[i])
+    assert_eq(periodic.order_quantity(3, ip), expected_base[i])
+    assert_eq(periodic.order_quantity(2, ip), 0L)
+  }
+}
